@@ -48,17 +48,15 @@ Options: `name`, `icon`, `color`, `days` (look ahead, default 7), `show_image` +
 
 ## Requirements
 
-- Home Assistant 2025.1 or newer with the [Mealie integration](https://www.home-assistant.io/integrations/mealie/) set up
+- Home Assistant 2026.9 or newer with the [Mealie integration](https://www.home-assistant.io/integrations/mealie/) set up
 - Mealie 3.2 or newer (requirement of the integration)
 
 ## Installation
 
-### HACS (custom repository)
+### HACS
 
-1. HACS → ⋮ → **Custom repositories**
-2. Repository: `https://github.com/andrelung/mealie-wishlist-card`, type **Dashboard**
-3. Search for **Mealie Wishlist** and download it. HACS registers the dashboard resource for you.
-4. Reload your browser.
+1. In HACS, search for **Mealie Wishlist** and download it. HACS registers the dashboard resource for you.
+2. Reload your browser.
 
 ### Manual
 
