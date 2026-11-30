@@ -7,7 +7,7 @@
  */
 (() => {
 "use strict";
-const MW_VERSION = "0.7.2";
+const MW_VERSION = "0.7.3";
 
 const MEAL_TYPES = ["breakfast", "lunch", "dinner", "side", "dessert", "snack", "drink"];
 const PICKER_SECTIONS = ["search", "pinned", "favorites_random", "most_cooked", "not_cooked_lately", "random"];
@@ -490,7 +490,7 @@ class MealieWishlistCard extends HTMLElement {
     const all = c.pinned_exclude_elsewhere && c.picker.includes("pinned") ? everything.filter((r) => !this._isPinned(r)) : everything;
     const { counts, last } = this._stats();
     const t = this._t;
-    const byId = new Map(everything.map((r) => [r.recipe_id, r]));
+    const byId = new Map(all.map((r) => [r.recipe_id, r]));
     const out = {};
     out.favorites_random = shuffle(all.filter((r) => (r.rating || 0) >= c.favorites_min_rating)).slice(0, n)
       .map((r) => ({ r, sub: "★ " + Number(r.rating).toLocaleString(this._config.language || this._hass?.locale?.language || "en") }));
@@ -1088,7 +1088,7 @@ class MealieNextMealCard extends HTMLElement {
       ha-card:focus-visible{outline:2px solid var(--primary-color)}
       .ic{color:${cssColor};display:flex;flex:0 1 auto;min-height:0}
       .ic ha-icon{--mdc-icon-size:var(--mealie-next-meal-icon-size,48px)}
-      .img{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none}
+      .img{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none}
       .name{font-size:var(--ha-font-size-l,16px);font-weight:var(--ha-font-weight-normal,400);color:var(--primary-text-color);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
       .next{font-size:var(--ha-font-size-s,12px);color:var(--secondary-text-color);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
     </style><ha-card tabindex="0" role="button">

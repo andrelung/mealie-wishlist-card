@@ -40,7 +40,7 @@ if(LANG==='en'){
  INGR.r2=['200 g tofu','2 tbsp peanut butter','150 g rice','1 carrot'];
 }
 const history=[];
-[['r2',-3],['r2',-10],['r2',-17],['r1',-5],['r1',-30],['r4',-20],['r5',-12],['r2',-40],['r6',-60]].forEach(([id,d],i)=>history.push({mealplan_id:500+i,entry_type:'dinner',mealplan_date:day(d),recipe:recipes.find(r=>r.recipe_id===id)}));
+[['r2',-3],['r2',-10],['r2',-17],['r1',-5],['r1',-30],['r4',-20],['r5',-12],['r2',-40],['r6',-60],['r11',-7]].forEach(([id,d],i)=>history.push({mealplan_id:500+i,entry_type:'dinner',mealplan_date:day(d),recipe:recipes[Number(id.slice(1))-1]}));
 window.CALLS=[];
 const hass={language:LANG,locale:{language:LANG},entities:{'sensor.mealie_rezepte_rezepte':{platform:'mealie',config_entry_id:'E1'}},
  async callService(domain,service,data,target,notify,ret){
@@ -62,10 +62,12 @@ window.addEventListener('error',e=>document.title='JSERROR '+e.message);
 <script>
 (async()=>{
  if(P.get('step')==='nextmeal'){
-   const wrap=document.getElementById('wrap'); wrap.style.cssText='width:280px;height:240px;display:grid';
+   const wrap=document.getElementById('wrap'); wrap.style.cssText='width:'+(P.get('tw')||280)+'px;height:'+(P.get('th')||240)+'px;display:grid';
    const nm=document.createElement('mealie-next-meal-card');
    nm.setConfig({config_entry_id:'E1',...JSON.parse(P.get('cfg')||'{}')}); wrap.appendChild(nm); nm.hass=hass;
    await new Promise(r=>setTimeout(r,200));
+   // HA's ha-card styles its own shadow root; emulate background/border in the tile's shadow root
+   const st=document.createElement('style'); st.textContent='ha-card{background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:12px}'; nm.shadowRoot.appendChild(st);
    const txt=nm.shadowRoot.querySelector('.next')?.textContent||'';
    const exp=P.get('exp')||'';
    document.title=(txt.includes(exp)?'OK ':'TESTERROR ')+txt;

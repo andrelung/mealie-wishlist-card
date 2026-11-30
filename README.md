@@ -37,6 +37,11 @@ A Home Assistant dashboard card for [Mealie](https://mealie.io). It shows your m
 
 The same file also provides `custom:mealie-next-meal-card` – a small tile in the style of the Home Assistant button card for your start page. It shows the next planned meal (e.g. *Today, Dinner: Gnocchi*) and opens your meal plan dashboard on tap.
 
+<p align="center">
+  <img src="images/next-meal.png" width="300" alt="Next meal tile with icon: Meal plan, Today · Gnocchi with spinach">
+  <img src="images/next-meal-image.png" width="300" alt="Next meal tile with the recipe image instead of the icon (show_image)">
+</p>
+
 ```yaml
 type: custom:mealie-next-meal-card
 config_entry_id: 01ABCDEF...
@@ -118,7 +123,7 @@ Theme variables: `--mealie-wishlist-accent` (defaults to `--primary-color`), `--
 
 ## Notes
 
-- "Most cooked" counts **planned** meals – Mealie does not know what was actually cooked.
+- "Most cooked" counts how often a recipe was on the meal plan in the last `history_days` days, not how often it was really cooked: the Home Assistant integration does not expose Mealie's recipe timeline ("I made this"). Mealie itself treats planned meals the same way – a daily task marks every recipe on today's meal plan as made and sets its "last made" date. "Not cooked in a while" uses the meal plan and Mealie's "last made" date.
 - Home Assistant's `mealie.get_recipes` returns at most 100 recipes; with more recipes the search additionally asks Mealie, the other sections use the first 100.
 - The Home Assistant integration cannot create recipes. "Add as a meal" therefore creates a meal plan *note* with that name; the *Create recipe* link opens Mealie's own form (needs `url`).
 - Favourites are based on the recipe rating, because the Home Assistant integration does not expose Mealie's per-user favourites.
