@@ -27,17 +27,29 @@ let plan=[
  {mealplan_id:3,entry_type:'dinner',mealplan_date:day(1),title:null,description:null,recipe:recipes[1]},
  {mealplan_id:4,entry_type:'lunch',mealplan_date:day(2),title:'Reste',description:'vom Vortag',recipe:null},
 ];
+// lang=en: englische Rezeptnamen/Zutaten fuer README-Screenshots
+const LANG=P.get('lang')||'de';
+const INGR={r1:['500 g Gnocchi','250 g Blattspinat','80 ml Hafersahne']};
+if(LANG==='en'){
+ const EN={r1:'Gnocchi with spinach',r2:'Peanut tofu bowl',r3:'Waffles',r4:'Lentil dal',r5:'Shakshuka',r6:'Red cabbage salad',r7:'Chili sin carne',r8:'Roasted vegetables',r9:'Pumpkin gnocchi',r10:'Pasta verde',r11:'Leftovers'};
+ recipes.forEach((r,i)=>{const n=EN['r'+(i+1)]; r.name=n; r.slug=n.toLowerCase().replace(/[^a-z0-9]+/g,'-');});
+ recipes[10].categories=[{category_id:'c1',name:'Planning',slug:'planning'}];
+ plan[3].title='Leftovers'; plan[3].description='from yesterday';
+ INGR.r1=['500 g gnocchi','250 g baby spinach','80 ml oat cream'];
+ INGR.r3=['250 g flour','400 ml oat milk','2 tbsp sugar','1 tsp baking powder'];
+ INGR.r2=['200 g tofu','2 tbsp peanut butter','150 g rice','1 carrot'];
+}
 const history=[];
 [['r2',-3],['r2',-10],['r2',-17],['r1',-5],['r1',-30],['r4',-20],['r5',-12],['r2',-40],['r6',-60]].forEach(([id,d],i)=>history.push({mealplan_id:500+i,entry_type:'dinner',mealplan_date:day(d),recipe:recipes.find(r=>r.recipe_id===id)}));
 window.CALLS=[];
-const hass={language:'de',locale:{language:'de'},entities:{'sensor.mealie_rezepte_rezepte':{platform:'mealie',config_entry_id:'E1'}},
+const hass={language:LANG,locale:{language:LANG},entities:{'sensor.mealie_rezepte_rezepte':{platform:'mealie',config_entry_id:'E1'}},
  async callService(domain,service,data,target,notify,ret){
   CALLS.push({service,data});
   await new Promise(r=>setTimeout(r,20));
   if(P.get('fail')==='1') throw new Error('Verbindung fehlgeschlagen');
   if(service==='get_mealplan'){const all=[...plan,...history];return {context:{},response:{mealplan:all.filter(e=>e.mealplan_date>=data.start_date&&e.mealplan_date<=data.end_date)}}}
   if(service==='get_recipes'){let it=recipes;if(data.search_terms)it=it.filter(r=>r.name.toLowerCase().includes(data.search_terms.toLowerCase()));return {context:{},response:{recipes:{items:it.slice(0,data.result_limit||10)}}}}
-  if(service==='get_recipe'){const r=recipes.find(x=>x.slug===data.recipe_id||x.recipe_id===data.recipe_id);return {context:{},response:{recipe:{...r,ingredients:[{display:'500 g Gnocchi'},{display:'250 g Blattspinat'},{display:'80 ml Hafersahne'}],instructions:[]}}}}
+  if(service==='get_recipe'){const r=recipes.find(x=>x.slug===data.recipe_id||x.recipe_id===data.recipe_id);return {context:{},response:{recipe:{...r,ingredients:(INGR['r'+(recipes.indexOf(r)+1)]||INGR.r1).map(d=>({display:d})),instructions:[]}}}}
   if(service==='set_mealplan'){const e={mealplan_id:nextId++,entry_type:data.entry_type,mealplan_date:data.date,title:data.note_title||null,recipe:recipes.find(r=>r.recipe_id===data.recipe_id)||null};plan.push(e);return {context:{},response:{mealplan:e}}}
   if(service==='update_mealplan'){const e=plan.find(x=>String(x.mealplan_id)===data.mealplan_id);e.recipe=recipes.find(r=>r.recipe_id===data.recipe_id);return {context:{},response:{mealplan:e}}}
   if(['delete_mealplan','set_mealplan','update_mealplan'].includes(service)&&ret&&service==='delete_mealplan') throw new Error("Validation error: An action which does not return responses can't be called with return_response=True");
